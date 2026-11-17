@@ -1,7 +1,7 @@
 ---
 name: text-to-comic
-version: 2.9.0
-description: 把文字、对话、日记、照片说明或知识内容转成漫画/绘本/信息图，先出分镜再逐格出图，自带默认角色卡保证跨会话主角一致，支持只出分镜、只重出某一格。6 档语气（warm-healing / playful-snark / calm-documentary / deadpan / lyrical / energetic）与 12 画风正交组合，另有 4 组中文场景预设（日记条漫 / 知识绘本 / 亲子四格 / 诗词条漫），含中文对白字数纪律。Turn text, dialog, diary entries, photo notes, or knowledge notes into a comic, picture book, infographic, or hybrid comic+diagram — storyboard and panel plan first, then panel-by-panel rendering, with style presets and consistent characters. Ships a default character card (character card / 角色卡) that keeps the protagonist consistent across sessions. Use when 想画故事、对话变漫画、概念变信息图、旅行日记配图、画四格漫画、连环画、条漫、绘本分镜、漫画日记、改某一格而不重画整页、只出分镜、换主角卡。Not for 纯文字写作、模仿在世画家的标志性风格、复制受版权保护的素材。
+version: 3.0.0
+description: 把文字、对话、日记、照片说明或知识内容转成漫画/绘本/信息图，先出分镜再逐格出图，自带默认角色卡保证跨会话主角一致，支持只出分镜、只重出某一格。6 档语气（warm-healing / playful-snark / calm-documentary / deadpan / lyrical / energetic）与 12 画风正交组合，另有 4 组中文场景预设（日记条漫 / 知识绘本 / 亲子四格 / 诗词条漫），含中文对白字数纪律；分出分镜后可装订成单文件 HTML 绘本（图片内嵌、断网可看、可直接转发）。Turn text, dialog, diary entries, photo notes, or knowledge notes into a comic, picture book, infographic, or hybrid comic+diagram — storyboard and panel plan first, then panel-by-panel rendering, with style presets and consistent characters. Ships a default character card (character card / 角色卡) that keeps the protagonist consistent across sessions. Use when 想画故事、对话变漫画、概念变信息图、旅行日记配图、画四格漫画、连环画、条漫、绘本分镜、漫画日记、改某一格而不重画整页、只出分镜、换主角卡。Not for 纯文字写作、模仿在世画家的标志性风格、复制受版权保护的素材。
 metadata: { "openclaw": { "os": ["darwin","linux"], "requires": { "bins": ["python3"], "config": ["image_gen.enabled"] } } }
 user-invocable: true
 disable-model-invocation: false
@@ -251,6 +251,34 @@ Assembly rules preserved from v1:
 - keep a clean margin and readable caption area
 - use warm off-white backgrounds for comic boards unless the chosen style clearly calls for another background
 
+#### 交付形态：静态拼版 或 单文件 HTML 绘本
+
+两种出口，按用户要「一张图」还是「能翻着看的东西」来选：
+
+- **静态拼版**（上面那些 grid 规则）：输出 PNG，适合发朋友圈、做封面、贴进图文。
+- **单文件 HTML 绘本**：`scripts/assemble_book.py`，把每格 PNG + 旁白 + 对白气泡装订成**一个 .html**。
+  - 图片走 base64 内嵌，CSS/JS 全内联，**断网可看、可直接发给别人、无需服务器**。
+  - 纯 Python 标准库，零依赖；不重新出图、不调用图像模型、不改动原图。
+  - 不加水印、不埋统计、不发任何请求；页脚只写作者与格数。
+  - 手机竖版优先（默认内容宽 750px），CSS scroll-snap 做原生分页，关掉 JS 也能上下滑动读完。
+
+```bash
+# 先体检：哪格缺图、哪句对白太长
+python3 scripts/assemble_book.py --check --plan plan.json --images ./renders
+
+# 出成品
+python3 scripts/assemble_book.py --plan plan.json --images ./renders \
+  --out book.html --title "我的漫画日记" --author "巴扎嘿" --theme paper
+
+# 先出文本校对版（不嵌图），确认台词再出正式版
+python3 scripts/assemble_book.py --plan plan.json --images ./renders \
+  --out draft.html --cleaning
+```
+
+图片命名默认按 `panel_01.png` / `panel-1.png` / `01.png` 自动匹配；缺图时留**带标注的占位框**（写明第几格 + 场景描述），补完图重跑即可，不会留一个看不出问题的空白洞。
+
+主题：`paper`（默认暖纸）/ `ink`（深色）/ `clean`（纯白）。
+
 ## Hard constraints
 
 ### Character consistency
@@ -403,6 +431,7 @@ If you need a concrete starting point, read:
 - `presets/character-card.template.json` (template for custom character cards)
 - `characters/cards/` (custom character cards, auto-loaded)
 - `scripts/character_card.py` (`init` / `from-bible` / `check` / `list`)
+- `scripts/assemble_book.py` (panel images → single-file HTML picture book)
 - `presets/styles.json`
 - `schemas/panel-plan.schema.json`
 - `schemas/character-card.schema.json`
@@ -415,6 +444,7 @@ These are shortcuts over the core workflow; they reuse the same schemas, retry p
 - `只出分镜` / `storyboard only` — stop after the panel plan; render nothing. Cheapest way to iterate on narrative before spending image calls.
 - `重出第 N 格` / `重出 2,5,8` / `regenerate N` — regenerate only the listed panels. Reuse `panel_plan.json` and the compiled prompts, re-render just those panels, keep all other panels untouched, and record the update in the render-task notes.
 - `换画风保留分镜` — keep the panel plan, recompile prompts with a different style preset, re-render all panels.
+- `装订成绘本` / `出成一本能翻的` — after panels are rendered, run `scripts/assemble_book.py` to produce a single-file HTML picture book (embedded images, offline-viewable, forwardable). Add `--cleaning` first if the user wants to proofread the text before finalizing.
 
 Artifact naming convention (when saving to disk):
 

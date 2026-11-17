@@ -1,18 +1,25 @@
 # Changelog
 
-## 2.9.0
+## 3.0.0
 
-Released 2026-11-07. 补齐 README 自 2.5.0 起一直引用、却从未真正存在的拼版脚本；编译默认语言分离。
+本地版本，未发布。**新增交付出口：单文件 HTML 绘本**。此前 skill 只交 PNG 分格，用户拿到图还得自己拼；现在可以一步装订成「能翻着看、能发给别人」的一个文件。
 
 ### Added
 
-- `scripts/assemble_page.py`：拼版脚本（README 自 2.5.0 就在目录树与工具脚本里列出，但从未随包发布）。实现 `2x2` / `2x3` 网格与 `vertical-stack`（webtoon）拼版，可选中文标题/副标题带、逐格 caption、暖白默认背景、gutter 与格宽控制，并自动排除 `--out` 自身以防重复运行时被 glob 误当输入。中文文字只在拼版层绘制，落地语言分离硬约束。
-- `illustration/demo-xiaohei-weekend.png`：端到端示例（「小嘿的周末」4 格日记条漫），逐格渲染后用 `assemble_page.py` 拼版产出，挂 README 顶部。
+- `scripts/assemble_book.py`：panel plan + 已生成的 PNG → **一份单文件 HTML 绘本**。
+  - 图片 base64 内嵌、CSS/JS 全内联，**断网可看、可直接转发、无需服务器**。
+  - 纯标准库零依赖；不重新出图、不调用图像模型、不改动原图。
+  - **不加水印、不埋统计、不发请求**；页脚只写作者与格数（`--no-footer` 可关）。
+  - 手机竖版优先（默认内容宽 750px）；CSS scroll-snap 原生分页，**关掉 JS 也能上下滑动读完**（渐进增强，不硬依赖脚本）。
+  - 图片命名自动匹配 `panel_01` / `panel-1` / `01` 等多形态；**缺图留带标注的占位框**（写明第几格 + 场景），补图重跑即可。
+  - `--cleaning` 出**文本校对版**（不嵌图），先确认台词再出正式版；`--check` 只体检（缺图 / 超长对白），不产文件。
+  - 三套主题：`paper` 暖纸（默认）/ `ink` 深色 / `clean` 纯白。
+  - 打印样式就位：`@media print` 关掉浮动提示、按格分页不断裂。
+- 中文快速指令：`装订成绘本` / `出成一本能翻的`。
 
 ### Changed
 
-- `scripts/compile_prompt.py`：新增 `--dialogue-mode exclude|inject`，默认 `exclude`——对白不再泄入生图 prompt，对齐「中文对白在拼版层叠加」的规则；旧行为可用 `--dialogue-mode inject` 复现。
-- `README.md`：版本号从 2.7.0 修正为 2.9.0（2.8.0/2.8.1 时 README 未同步）、顶部挂成品图、工具脚本示例补 `--title`。
+- SKILL.md 第 8 步拆成两种出口：**静态拼版（PNG）** 与 **单文件 HTML 绘本**，按用户要「一张图」还是「能翻的东西」选。
 
 ## 2.8.0
 
