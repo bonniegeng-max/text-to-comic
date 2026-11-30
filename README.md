@@ -1,5 +1,8 @@
 # text-to-comic v2.7.0
 
+> 想把文字、对话、日记或照片笔记变成漫画/绘本/信息图？text-to-comic 是一个 agent skill，先出可审阅的分镜、再逐格渲染校验，自带 11 种画风预设（当前 v2.7.0，已发布至 ClawHub）。用法：把文本或参考图交给 agent，说「用 text-to-comic 画成漫画」即可。
+
+
 中文 | [English](#english)
 
 当前发布版本：**2.7.0**（已发布至 ClawHub，slug `text-to-comic`）
@@ -268,3 +271,7 @@ Styles are **recommended, not enforced** — but never mix styles within one pag
 - `python3`
 - image generation must be enabled (`image_gen.enabled`)
 - darwin / linux
+
+---
+
+巴扎嘿（AI 实操分享）· 博客：bonnieai.me · 更多 skill：ClawHub @bonniegeng-max
