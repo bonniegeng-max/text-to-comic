@@ -40,17 +40,17 @@ Mitigation: Review generated files before sharing or retaining them.
 
 ## Skill Output:
 
-**Output Type(s):** [Text, Markdown, JSON, Images]
+**Output Type(s):** [Text, Markdown, JSON, Images, HTML]
 
-**Output Format:** [Storyboard and panel plan, optional per-panel prompts, and rendered panels or assembled comic page]
+**Output Format:** [Storyboard and panel plan, optional per-panel prompts, rendered panels, assembled comic page, or a single-file offline HTML picture book]
 
-**Output Parameters:** [1D text and 2D images]
+**Output Parameters:** [1D text, 2D images, and self-contained HTML]
 
-**Other Properties Related to Output:** [Supports storyboard-only output and regenerating selected panels; images require an enabled image-generation capability.]
+**Other Properties Related to Output:** [Supports storyboard-only output, regenerating selected panels, 6 tones, 12 styles, 4 Chinese scenario bundles, and offline HTML picture-book assembly; image generation requires an enabled image-generation capability.]
 
 ## Skill Version(s):
 
-2.7.0 (local build; not published to ClawHub)
+3.0.1 (pending publication to ClawHub)
 
 ## Ethical Considerations:
 
